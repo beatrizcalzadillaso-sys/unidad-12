@@ -48,7 +48,7 @@ delimiter //
 create procedure insertarDep (numeroDep int, nombreDep varchar(40), localidadDep varchar(40))
 begin
 declare hayDepa boolean default 1;
-declare continue handler for not found hayDepa = 0;
+declare continue handler for not found set hayDepa = 0;
 select *
 from departamento
 where NumDep = numeroDep; 
@@ -82,6 +82,21 @@ departamento con ese mismo nombre (ten en cuenta que el nombre de los departamen
 Si se produce cualquiera de estas dos situaciones, se deberá mostrar un mensaje de error
 significativo.*/
 
+delimiter //
+create procedure credDepartamento (numeroDep int, nombreDep varchar(40))
+begin 
+declare existeDep boolean default 0;
+declare continue handler for 1062 set existeDep=1;
+insert into departamento3 values (numeroDep, nombreDep, 'Bilbao');
+if existeDep = 1 then
+	select concat('Ya existe un departamento con numero ', numeroDep, ' o el nombre ', nombreDep, ' ya está en uso') Error;
+end if;
+end//
+
+
+call credDepartamento(7, 'Prueba4');
+
+
 
 /*4. Crea un procedimiento que reciba el número de un departamento y se encargue de eliminarlo. En
 tal caso, se mostrará un mensaje que informe de la eliminación. No obstante, puede ocurrir que
@@ -89,7 +104,19 @@ no sea posible eliminar el departamento por dos motivos: 1) porque no exista nin
 con el número pasado como parámetro, 2) porque no sea posible eliminarlo si hay algún empleado
 trabajando en él. En cualquiera de estos dos casos, se deberá mostrar un mensaje de error
 significativo.*/
+delimiter //
+create procedure eliminarDep(numeroDep int)
+begin 
+declare existeDep boolean default  1;
+declare continue handler for not found set existeDep=0;
+delete from departamento3 
+	where numdep = numeroDep;
+if existeDep=0 then
+	select concat('No existe un departamento con numero ', numeroDep) Error;
+end if;
+end//
 
+call eliminarDep(12);
 
 /*5. Crea un procedimiento que añada nuevas localidades a la base de datos. Este procedimiento
 recibirá cuatro parámetros: el identificativo de la localidad, su nombre, su población y el número
